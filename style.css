@@ -1,3 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+    --background: #030914;
+    --cyan: #28dfff;
+    --blue: #0789c9;
+    --muted: #66869d;
+    --panel: rgba(5, 20, 38, 0.78);
+    --line: rgba(40, 223, 255, 0.28);
+}
 
 * {
     margin: 0;
@@ -5,115 +15,471 @@
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     width: 100%;
     height: 100%;
     overflow: hidden;
+    background: var(--background);
 }
 
 body {
-    background: radial-gradient(
-        circle at center,
-        #10264a 0%,
-        #071225 45%,
-        #02040b 100%
-    );
-
-    color: white;
-    font-family: Arial, sans-serif;
+    color: #d8f7ff;
+    font-family: 'Rajdhani', sans-serif;
 }
 
-/* 3D scene */
-
-#scene {
-    position: fixed;
+#interface {
+    position: relative;
     width: 100%;
     height: 100%;
-    inset: 0;
+    min-height: 500px;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+        radial-gradient(
+            ellipse at 50% 48%,
+            rgba(0, 91, 145, 0.12),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 50% 100%,
+            rgba(0, 42, 78, 0.15),
+            transparent 55%
+        ),
+        #030914;
 }
 
-#scene canvas {
+/* Subtle background grid */
+
+#interface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.13;
+    background-image:
+        linear-gradient(
+            rgba(30, 150, 190, 0.12) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(30, 150, 190, 0.12) 1px,
+            transparent 1px
+        );
+    background-size: 70px 70px;
+    mask-image: radial-gradient(
+        ellipse at center,
+        black,
+        transparent 78%
+    );
+}
+
+/* Header */
+
+.top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 76px;
+    padding: 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(40, 223, 255, 0.13);
+    z-index: 5;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-mark {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    font-size: 21px;
+    font-weight: 700;
+    box-shadow: 0 0 16px rgba(40, 223, 255, 0.13);
+}
+
+.brand-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 3px;
+}
+
+.brand-subtitle {
+    margin-top: 4px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+}
+
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: #8cb4c8;
+}
+
+.status-dot,
+.small-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    display: inline-block;
+}
+
+.system-id {
+    margin-left: 16px;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+    color: var(--cyan);
+}
+
+/* Main title */
+
+.title-block {
+    position: absolute;
+    top: 115px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    text-align: center;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--muted);
+}
+
+.title-block h1 {
+    margin-top: 7px;
+    font-size: clamp(42px, 5vw, 65px);
+    font-weight: 600;
+    letter-spacing: 13px;
+    line-height: 1;
+    color: #e4f9ff;
+    text-shadow: 0 0 25px rgba(40, 223, 255, 0.15);
+}
+
+.title-block h1 span {
+    color: var(--cyan);
+}
+
+.title-block p {
+    margin-top: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #7998aa;
+}
+
+/* Information panels */
+
+.data-panel {
+    position: absolute;
+    z-index: 4;
+    width: 230px;
+    padding: 17px 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    box-shadow:
+        0 0 25px rgba(0, 170, 220, 0.045),
+        inset 0 0 20px rgba(0, 170, 220, 0.025);
+}
+
+.coordinates-panel {
+    top: 105px;
+    left: 42px;
+}
+
+.planet-panel {
+    top: 105px;
+    right: 42px;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 17px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--cyan);
+}
+
+.coordinate-row,
+.data-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 11px 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+}
+
+.coordinate-row span,
+.data-row span {
+    color: #7696aa;
+    letter-spacing: 1px;
+}
+
+.coordinate-row strong,
+.data-row strong {
+    color: #d4f7ff;
+    font-weight: 400;
+    text-align: right;
+}
+
+.panel-divider {
+    height: 1px;
+    margin: 16px 0 12px;
+    background: var(--line);
+}
+
+.panel-footer {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.panel-footer span {
+    color: var(--cyan);
+}
+
+.online-text {
+    color: var(--cyan) !important;
+}
+
+/* Globe */
+
+#globe-container {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+#globe-container canvas {
     display: block;
     width: 100%;
     height: 100%;
+    outline: none;
+    cursor: grab;
 }
 
-/* Text information */
+#globe-container canvas:active {
+    cursor: grabbing;
+}
 
-.info {
-    position: fixed;
-    top: 30px;
-    left: 35px;
-    z-index: 2;
+/* Globe annotations */
+
+.orbital-label {
+    position: absolute;
+    top: 51%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: #557b91;
     pointer-events: none;
 }
 
-.system-label {
-    color: #6fa9e8;
-    font-size: 11px;
-    letter-spacing: 4px;
-    margin-bottom: 12px;
+.orbital-label span {
+    color: var(--cyan);
 }
 
-h1 {
-    font-size: clamp(35px, 6vw, 65px);
-    letter-spacing: 5px;
-    font-weight: 700;
-
-    text-shadow: 0 0 25px #318cff66;
+.orbital-label-left {
+    left: 8%;
 }
 
-.subtitle {
-    color: #91afd2;
-    font-size: 11px;
-    letter-spacing: 3px;
-    margin-top: 8px;
+.orbital-label-right {
+    right: 8%;
 }
 
-/* Instructions */
+/* Bottom interface */
 
-.instructions {
-    position: fixed;
-    bottom: 30px;
-    right: 35px;
-    z-index: 2;
-
-    color: #91afd2;
-    font-size: 10px;
-    letter-spacing: 2px;
-
-    pointer-events: none;
+.bottom-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 58px;
+    padding: 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid rgba(40, 223, 255, 0.13);
+    z-index: 5;
+    background: rgba(3, 9, 20, 0.5);
 }
 
-/* Loading message */
-
-#loading {
-    position: fixed;
-    bottom: 30px;
-    left: 35px;
-    z-index: 2;
-
-    color: #70baff;
-    font-size: 11px;
-    letter-spacing: 1px;
-
-    pointer-events: none;
+.bottom-status,
+.controls-hint {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    color: #7899ae;
 }
 
-@media (max-width: 600px) {
-    .info {
-        top: 20px;
+.controls-hint {
+    color: #91aabd;
+}
+
+.hint-divider {
+    color: var(--cyan);
+}
+
+.version {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--cyan);
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+
+    .coordinates-panel {
         left: 20px;
+        width: 205px;
     }
 
-    .instructions {
+    .planet-panel {
         right: 20px;
-        bottom: 20px;
+        width: 205px;
+    }
+
+    .top-bar,
+    .bottom-bar {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .orbital-label {
+        display: none;
+    }
+}
+
+@media (max-width: 650px) {
+
+    #interface {
+        min-height: 560px;
+    }
+
+    .top-bar {
+        height: 65px;
+        padding: 0 16px;
+    }
+
+    .brand-subtitle {
+        font-size: 7px;
+        letter-spacing: 1px;
+    }
+
+    .brand-name {
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .system-status {
         font-size: 8px;
     }
 
-    #loading {
-        left: 20px;
-        bottom: 45px;
+    .system-id {
+        display: none;
+    }
+
+    .title-block {
+        top: 90px;
+    }
+
+    .title-block h1 {
+        font-size: 43px;
+    }
+
+    .data-panel {
+        top: auto;
+        bottom: 75px;
+        width: calc(50% - 25px);
+        padding: 11px;
+    }
+
+    .coordinates-panel {
+        left: 12px;
+    }
+
+    .planet-panel {
+        right: 12px;
+    }
+
+    .panel-heading {
+        font-size: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    .coordinate-row,
+    .data-row {
+        font-size: 8px;
+    }
+
+    .panel-footer {
+        font-size: 7px;
+    }
+
+    .bottom-bar {
+        height: 48px;
+        padding: 0 12px;
+    }
+
+    .bottom-status,
+    .controls-hint {
+        font-size: 7px;
+        gap: 5px;
+    }
+
+    .version {
+        display: none;
+    }
+}
+
+@media (max-height: 650px) and (min-width: 651px) {
+
+    .title-block {
+        top: 90px;
+    }
+
+    .coordinates-panel,
+    .planet-panel {
+        top: 90px;
     }
 }
