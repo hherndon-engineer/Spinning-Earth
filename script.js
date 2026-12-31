@@ -28,10 +28,17 @@ camera.position.z = 5;
 // Create Earth Sphere
 const geometry = new THREE.SphereGeometry(1.5, 64, 64);
 
-// Create material (appearance)
+// Load Earth texture
+const textureLoader = new THREE.TextureLoader();
+
+const earthTexture = textureLoader.load(
+    'https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg'
+);
+
+// Apply texture to Earth
 const material = new THREE.MeshPhongMaterial({
-    color: 0x00aaff,
-    shininess: 100
+    map: earthTexture,
+    shininess: 15
 });
 
 // Combine geometry and material
