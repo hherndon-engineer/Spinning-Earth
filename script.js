@@ -2,20 +2,33 @@ import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 // ==========================================
-// SCENE SETUP
+// PLANETARY SYSTEM // 001
 // ==========================================
 
+// HTML elements
+
+const container = document.getElementById('globe-container');
+
+const latitudeOutput = document.getElementById('latitude');
+const longitudeOutput = document.getElementById('longitude');
+const trackingStatus = document.getElementById('tracking-status');
+const renderStatus = document.getElementById('render-status');
+
+// Scene
+
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x020712);
+scene.background = new THREE.Color(0x030914);
 
 const camera = new THREE.PerspectiveCamera(
-    60,
+    45,
     window.innerWidth / window.innerHeight,
     0.1,
     1000
 );
 
-camera.position.z = 5;
+camera.position.set(0, 0, 5.5);
+
+// Renderer
 
 const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -24,79 +37,34 @@ const renderer = new THREE.WebGLRenderer({
 
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.domElement.style.touchAction = 'none';
 
-document.body.appendChild(renderer.domElement);
-
-// ==========================================
-// LIVE COORDINATE DISPLAY
-// ==========================================
-
-const coordinateDisplay = document.createElement('div');
-
-coordinateDisplay.style.position = 'fixed';
-coordinateDisplay.style.top = '25px';
-coordinateDisplay.style.left = '25px';
-coordinateDisplay.style.padding = '14px 18px';
-coordinateDisplay.style.background = 'rgba(0, 15, 35, 0.75)';
-coordinateDisplay.style.border = '1px solid #00cfff';
-coordinateDisplay.style.color = '#00dfff';
-coordinateDisplay.style.fontFamily = 'monospace';
-coordinateDisplay.style.fontSize = '14px';
-coordinateDisplay.style.letterSpacing = '1px';
-coordinateDisplay.style.lineHeight = '1.8';
-coordinateDisplay.style.zIndex = '10';
-coordinateDisplay.style.pointerEvents = 'none';
-coordinateDisplay.style.boxShadow = '0 0 15px rgba(0, 200, 255, 0.2)';
-
-coordinateDisplay.innerHTML = `
-    <div style="font-size:11px; opacity:0.65;">
-        GLOBAL POSITION TRACKER
-    </div>
-    LATITUDE: <span id="latitude">--</span><br>
-    LONGITUDE: <span id="longitude">--</span>
-`;
-
-document.body.appendChild(coordinateDisplay);
+container.appendChild(renderer.domElement);
 
 // ==========================================
-// EARTH GROUP
+// GLOBE SETTINGS
 // ==========================================
+
+const earthRadius = 1.5;
 
 const earthGroup = new THREE.Group();
 scene.add(earthGroup);
 
-const earthRadius = 1.5;
-
-// Convert latitude and longitude into 3D positions
-
-function latLonToVector3(lat, lon, radius) {
-
-    const phi = THREE.MathUtils.degToRad(90 - lat);
-    const theta = THREE.MathUtils.degToRad(lon);
-
-    return new THREE.Vector3(
-        -radius * Math.sin(phi) * Math.cos(theta),
-        radius * Math.cos(phi),
-        radius * Math.sin(phi) * Math.sin(theta)
-    );
-}
-
 // ==========================================
-// TRANSPARENT EARTH
+// EARTH SURFACE
 // ==========================================
 
 const earthGeometry = new THREE.SphereGeometry(
     earthRadius,
-    96,
-    96
+    128,
+    128
 );
 
 const earthMaterial = new THREE.MeshBasicMaterial({
-    color: 0x00cfff,
+    color: 0x087ca8,
     transparent: true,
-    opacity: 0.045,
-    side: THREE.DoubleSide
+    opacity: 0.065,
+    side: THREE.DoubleSide,
+    depthWrite: false
 });
 
 const earth = new THREE.Mesh(
@@ -107,86 +75,122 @@ const earth = new THREE.Mesh(
 earthGroup.add(earth);
 
 // ==========================================
-// LATITUDE LINES
+// LATITUDE GRID
 // ==========================================
 
-const gridMaterial = new THREE.MeshBasicMaterial({
-    color: 0x00cfff,
+const gridMaterial = new THREE.LineBasicMaterial({
+    color: 0x13bde8,
     transparent: true,
-    opacity: 0.65
+    opacity: 0.48
 });
 
-for (let i = -6; i <= 6; i++) {
+function createLatitude(latitude) {
 
-    const latitude = (i * Math.PI) / 14;
+    const points = [];
 
-    const radius = earthRadius * Math.cos(latitude);
-    const y = earthRadius * Math.sin(latitude);
+    const angle = THREE.MathUtils.degToRad(latitude);
 
-    const ringGeometry = new THREE.TorusGeometry(
-        radius,
-        0.004,
-        8,
-        128
-    );
+    const radius = earthRadius * Math.cos(angle);
+    const y = earthRadius * Math.sin(angle);
 
-    const ring = new THREE.Mesh(
-        ringGeometry,
-        gridMaterial
-    );
+    for (let i = 0; i <= 180; i++) {
 
-    ring.rotation.x = Math.PI / 2;
-    ring.position.y = y;
+        const theta = (i / 180) * Math.PI * 2;
 
-    earthGroup.add(ring);
-}
+        points.push(
+            new THREE.Vector3(
+                radius * Math.cos(theta),
+                y,
+                radius * Math.sin(theta)
+            )
+        );
+    }
 
-// ==========================================
-// LONGITUDE LINES
-// ==========================================
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
 
-for (let i = 0; i < 12; i++) {
-
-    const geometry = new THREE.TorusGeometry(
-        earthRadius,
-        0.004,
-        8,
-        128
-    );
-
-    const line = new THREE.Mesh(
-        geometry,
-        gridMaterial
-    );
-
-    line.rotation.y = (i * Math.PI) / 12;
+    const line = new THREE.Line(geometry, gridMaterial);
 
     earthGroup.add(line);
 }
 
+for (let latitude = -75; latitude <= 75; latitude += 15) {
+    createLatitude(latitude);
+}
+
+// ==========================================
+// LONGITUDE GRID
+// ==========================================
+
+function createLongitude(longitude) {
+
+    const points = [];
+
+    const angle = THREE.MathUtils.degToRad(longitude);
+
+    for (let i = 0; i <= 180; i++) {
+
+        const latitude = -Math.PI / 2 + (i / 180) * Math.PI;
+
+        const x =
+            -earthRadius *
+            Math.cos(latitude) *
+            Math.cos(angle);
+
+        const y = earthRadius * Math.sin(latitude);
+
+        const z =
+            earthRadius *
+            Math.cos(latitude) *
+            Math.sin(angle);
+
+        points.push(new THREE.Vector3(x, y, z));
+    }
+
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+
+    const line = new THREE.Line(geometry, gridMaterial);
+
+    earthGroup.add(line);
+}
+
+for (let longitude = 0; longitude < 180; longitude += 15) {
+    createLongitude(longitude);
+}
+
 // ==========================================
 // CONTINENT OUTLINES
-// Simplified geographic outlines
+// Simplified geographic reference outlines
 // ==========================================
 
 const continentMaterial = new THREE.LineBasicMaterial({
-    color: 0x35e6ff,
+    color: 0x42eaff,
     transparent: true,
-    opacity: 0.95
+    opacity: 0.9
 });
+
+function latLonToVector3(latitude, longitude, radius) {
+
+    const lat = THREE.MathUtils.degToRad(latitude);
+    const lon = THREE.MathUtils.degToRad(longitude);
+
+    return new THREE.Vector3(
+        -radius * Math.cos(lat) * Math.cos(lon),
+        radius * Math.sin(lat),
+        radius * Math.cos(lat) * Math.sin(lon)
+    );
+}
 
 const continents = [
 
     // North America
     [
-        [72, -150], [65, -165], [58, -160],
-        [55, -145], [50, -130], [48, -125],
-        [40, -123], [32, -117], [25, -110],
-        [20, -105], [15, -100], [10, -85],
-        [18, -80], [25, -80], [30, -82],
-        [35, -75], [42, -70], [48, -60],
-        [55, -65], [60, -80], [65, -90],
-        [70, -110], [72, -150]
+        [72, -150], [68, -135], [60, -130],
+        [55, -125], [48, -124], [40, -120],
+        [32, -115], [25, -110], [20, -105],
+        [15, -95], [18, -85], [25, -80],
+        [30, -82], [35, -75], [42, -70],
+        [48, -60], [55, -65], [60, -80],
+        [65, -95], [70, -115], [72, -150]
     ],
 
     // South America
@@ -252,19 +256,16 @@ for (const continent of continents) {
 
     const geometry = new THREE.BufferGeometry().setFromPoints(points);
 
-    const outline = new THREE.Line(
-        geometry,
-        continentMaterial
-    );
+    const outline = new THREE.Line(geometry, continentMaterial);
 
     earthGroup.add(outline);
 }
 
 // ==========================================
-// GEOGRAPHIC COORDINATE LABELS
+// GEOGRAPHIC LABELS
 // ==========================================
 
-function createLabel(text, position) {
+function createLabel(text, latitude, longitude) {
 
     const canvas = document.createElement('canvas');
 
@@ -273,10 +274,11 @@ function createLabel(text, position) {
 
     const context = canvas.getContext('2d');
 
-    context.font = 'bold 28px monospace';
-    context.fillStyle = '#66edff';
+    context.font = 'bold 25px monospace';
+    context.fillStyle = '#7ceeff';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
+
     context.fillText(text, 128, 32);
 
     const texture = new THREE.CanvasTexture(canvas);
@@ -289,49 +291,47 @@ function createLabel(text, position) {
 
     const sprite = new THREE.Sprite(material);
 
-    sprite.position.copy(position);
-    sprite.scale.set(0.48, 0.12, 1);
+    sprite.position.copy(
+        latLonToVector3(
+            latitude,
+            longitude,
+            earthRadius + 0.045
+        )
+    );
+
+    sprite.scale.set(0.35, 0.09, 1);
 
     earthGroup.add(sprite);
 }
 
-// Latitude labels
+for (let latitude = -60; latitude <= 60; latitude += 30) {
 
-for (let lat = -60; lat <= 60; lat += 30) {
+    if (latitude === 0) continue;
 
-    if (lat === 0) continue;
-
-    const direction = lat > 0 ? 'N' : 'S';
+    const direction = latitude > 0 ? 'N' : 'S';
 
     createLabel(
-        `${Math.abs(lat)}°${direction}`,
-        latLonToVector3(lat, -5, earthRadius + 0.08)
+        `${Math.abs(latitude)}°${direction}`,
+        latitude,
+        -5
     );
 }
 
-// Longitude labels
+for (let longitude = -150; longitude <= 180; longitude += 30) {
 
-for (let lon = -150; lon <= 180; lon += 30) {
+    if (longitude === 0) continue;
 
-    if (lon === 0) continue;
-
-    const direction = lon > 0 ? 'E' : 'W';
+    const direction = longitude > 0 ? 'E' : 'W';
 
     createLabel(
-        `${Math.abs(lon)}°${direction}`,
-        latLonToVector3(0, lon, earthRadius + 0.08)
+        `${Math.abs(longitude)}°${direction}`,
+        0,
+        longitude
     );
 }
-
-// Equator label
-
-createLabel(
-    'EQUATOR',
-    latLonToVector3(0, -45, earthRadius + 0.08)
-);
 
 // ==========================================
-// ATMOSPHERE
+// OUTER ATMOSPHERE
 // ==========================================
 
 const atmosphereGeometry = new THREE.SphereGeometry(
@@ -343,8 +343,9 @@ const atmosphereGeometry = new THREE.SphereGeometry(
 const atmosphereMaterial = new THREE.MeshBasicMaterial({
     color: 0x008cff,
     transparent: true,
-    opacity: 0.035,
-    side: THREE.BackSide
+    opacity: 0.045,
+    side: THREE.BackSide,
+    depthWrite: false
 });
 
 const atmosphere = new THREE.Mesh(
@@ -355,23 +356,50 @@ const atmosphere = new THREE.Mesh(
 earthGroup.add(atmosphere);
 
 // ==========================================
-// CENTER AXIS
+// ORBITAL RINGS
 // ==========================================
+
+const orbitMaterial = new THREE.MeshBasicMaterial({
+    color: 0x0789c9,
+    transparent: true,
+    opacity: 0.25
+});
+
+const orbitGeometry = new THREE.TorusGeometry(
+    1.95,
+    0.002,
+    4,
+    180
+);
+
+const orbit = new THREE.Mesh(
+    orbitGeometry,
+    orbitMaterial
+);
+
+orbit.rotation.x = Math.PI / 2.6;
+orbit.rotation.y = 0.3;
+
+earthGroup.add(orbit);
+
+// ==========================================
+// CENTRAL AXIS
+// ==========================================
+
+const axisMaterial = new THREE.LineBasicMaterial({
+    color: 0x0789c9,
+    transparent: true,
+    opacity: 0.35
+});
 
 const axisGeometry = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0, -1.9, 0),
     new THREE.Vector3(0, 1.9, 0)
 ]);
 
-const axisMaterial = new THREE.LineBasicMaterial({
-    color: 0x00aaff,
-    transparent: true,
-    opacity: 0.35
-});
+const axis = new THREE.Line(axisGeometry, axisMaterial);
 
-earthGroup.add(
-    new THREE.Line(axisGeometry, axisMaterial)
-);
+earthGroup.add(axis);
 
 // ==========================================
 // STARFIELD
@@ -379,7 +407,7 @@ earthGroup.add(
 
 const starPositions = [];
 
-for (let i = 0; i < 1800; i++) {
+for (let i = 0; i < 2200; i++) {
 
     starPositions.push(
         (Math.random() - 0.5) * 80,
@@ -396,16 +424,13 @@ starGeometry.setAttribute(
 );
 
 const starMaterial = new THREE.PointsMaterial({
-    color: 0x4488bb,
-    size: 0.018,
+    color: 0x4e9dbb,
+    size: 0.014,
     transparent: true,
-    opacity: 0.7
+    opacity: 0.65
 });
 
-const stars = new THREE.Points(
-    starGeometry,
-    starMaterial
-);
+const stars = new THREE.Points(starGeometry, starMaterial);
 
 scene.add(stars);
 
@@ -427,7 +452,14 @@ directionalLight.position.set(3, 2, 5);
 scene.add(directionalLight);
 
 // ==========================================
-// MOUSE CONTROLS
+// INITIAL POSITION
+// ==========================================
+
+earthGroup.rotation.x = 0.12;
+earthGroup.rotation.y = 0.3;
+
+// ==========================================
+// MOUSE AND ROTATION CONTROLS
 // ==========================================
 
 let isDragging = false;
@@ -435,11 +467,23 @@ let isDragging = false;
 let previousMouseX = 0;
 let previousMouseY = 0;
 
-const raycaster = new THREE.Raycaster();
+let mouseInside = false;
+
 const mouse = new THREE.Vector2();
 
-const latitudeOutput = document.getElementById('latitude');
-const longitudeOutput = document.getElementById('longitude');
+const raycaster = new THREE.Raycaster();
+
+renderer.domElement.addEventListener('pointerenter', () => {
+    mouseInside = true;
+});
+
+renderer.domElement.addEventListener('pointerleave', () => {
+
+    if (!isDragging) {
+        mouseInside = false;
+        trackingStatus.textContent = 'STANDBY';
+    }
+});
 
 renderer.domElement.addEventListener('pointerdown', (event) => {
 
@@ -453,12 +497,9 @@ renderer.domElement.addEventListener('pointerdown', (event) => {
 
 renderer.domElement.addEventListener('pointermove', (event) => {
 
-    // Update mouse position for coordinate tracking
-
     mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
-    // Rotate globe while dragging
+    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
 
     if (isDragging) {
 
@@ -470,22 +511,47 @@ renderer.domElement.addEventListener('pointermove', (event) => {
 
         previousMouseX = event.clientX;
         previousMouseY = event.clientY;
+
+        earthGroup.rotation.x = THREE.MathUtils.clamp(
+            earthGroup.rotation.x,
+            -Math.PI,
+            Math.PI
+        );
     }
 });
 
-renderer.domElement.addEventListener('pointerup', () => {
+function stopDragging() {
     isDragging = false;
-});
+}
 
-renderer.domElement.addEventListener('pointercancel', () => {
-    isDragging = false;
-});
+renderer.domElement.addEventListener('pointerup', stopDragging);
+renderer.domElement.addEventListener('pointercancel', stopDragging);
 
 // ==========================================
-// LIVE LATITUDE / LONGITUDE TRACKING
+// ZOOM
+// ==========================================
+
+renderer.domElement.addEventListener('wheel', (event) => {
+
+    event.preventDefault();
+
+    camera.position.z += event.deltaY * 0.003;
+
+    camera.position.z = THREE.MathUtils.clamp(
+        camera.position.z,
+        3.2,
+        9
+    );
+
+}, { passive: false });
+
+// ==========================================
+// LIVE COORDINATE TRACKING
 // ==========================================
 
 function updateCoordinates() {
+
+    if (!mouseInside) return;
 
     raycaster.setFromCamera(mouse, camera);
 
@@ -498,11 +564,20 @@ function updateCoordinates() {
         );
 
         const latitude = THREE.MathUtils.radToDeg(
-            Math.asin(localPosition.y / earthRadius)
+            Math.asin(
+                THREE.MathUtils.clamp(
+                    localPosition.y / earthRadius,
+                    -1,
+                    1
+                )
+            )
         );
 
         const longitude = THREE.MathUtils.radToDeg(
-            Math.atan2(localPosition.z, -localPosition.x)
+            Math.atan2(
+                localPosition.z,
+                -localPosition.x
+            )
         );
 
         const latDirection = latitude >= 0 ? 'N' : 'S';
@@ -514,33 +589,22 @@ function updateCoordinates() {
         longitudeOutput.textContent =
             `${Math.abs(longitude).toFixed(2)}° ${lonDirection}`;
 
+        trackingStatus.textContent = 'LOCKED';
+
     } else {
 
         latitudeOutput.textContent = '--';
         longitudeOutput.textContent = '--';
+
+        trackingStatus.textContent = 'NO TARGET';
     }
 }
 
 // ==========================================
-// ZOOM
+// RESPONSIVE RESIZING
 // ==========================================
 
-renderer.domElement.addEventListener('wheel', (event) => {
-
-    camera.position.z += event.deltaY * 0.003;
-
-    camera.position.z = THREE.MathUtils.clamp(
-        camera.position.z,
-        2.5,
-        10
-    );
-});
-
-// ==========================================
-// WINDOW RESIZE
-// ==========================================
-
-window.addEventListener('resize', () => {
+function resizeScene() {
 
     camera.aspect = window.innerWidth / window.innerHeight;
 
@@ -554,25 +618,39 @@ window.addEventListener('resize', () => {
     renderer.setPixelRatio(
         Math.min(window.devicePixelRatio, 2)
     );
-});
+}
+
+window.addEventListener('resize', resizeScene);
 
 // ==========================================
-// ANIMATION LOOP
+// ANIMATION
 // ==========================================
+
+const clock = new THREE.Clock();
 
 function animate() {
 
     requestAnimationFrame(animate);
 
+    const elapsed = clock.getElapsedTime();
+
     if (!isDragging) {
-        earthGroup.rotation.y += 0.0015;
+        earthGroup.rotation.y += 0.0012;
     }
 
-    stars.rotation.y += 0.0001;
+    orbit.rotation.z = elapsed * 0.08;
+
+    stars.rotation.y += 0.00008;
 
     updateCoordinates();
 
     renderer.render(scene, camera);
 }
+
+// ==========================================
+// START SYSTEM
+// ==========================================
+
+renderStatus.textContent = 'VISUALIZATION ACTIVE';
 
 animate();
