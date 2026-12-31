@@ -26,7 +26,7 @@ document.body.appendChild(renderer.domElement);
 camera.position.z = 5;
 
 // Create a cube
-const geometry = new THREE.BoxGeometry(1, 1, 1);
+const geometry = new THREE.BoxGeometry(1.5, 64, 64);
 
 // Create material (appearance)
 const material = new THREE.MeshPhongMaterial({
@@ -35,10 +35,10 @@ const material = new THREE.MeshPhongMaterial({
 });
 
 // Combine geometry and material
-const cube = new THREE.Mesh(geometry, material);
+const earth = new THREE.Mesh(geometry, material);
 
 // Add cube to scene
-scene.add(cube);
+scene.add(earth);
 
 // Add ambient lighting
 const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
@@ -55,8 +55,7 @@ renderer.render(scene, camera);
 function animate() {
     requestAnimationFrame(animate);
 
-    cube.rotation.x += 0.01;
-    cube.rotation.y += 0.01;
+    earth.rotation.y += 0.003;
 
     renderer.render(scene, camera);
 }
