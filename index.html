@@ -3,13 +3,34 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>My Spinning Earth</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Spinning Earth | 3D Project</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <h1>MY SPINNING EARTH</h1>
+    <div id="scene"></div>
+
+    <div class="info">
+        <p class="system-label">PLANETARY SYSTEM // 001</p>
+
+        <h1>EARTH</h1>
+
+        <p class="subtitle">
+            THE BLUE PLANET · 3D ORBITAL VIEW
+        </p>
+    </div>
+
+    <div class="instructions">
+        DRAG TO ROTATE · SCROLL TO ZOOM
+    </div>
+
+    <div id="loading">
+        Loading planetary data...
+    </div>
 
     <script type="module" src="script.js"></script>
 
