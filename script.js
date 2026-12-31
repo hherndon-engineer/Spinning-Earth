@@ -33,7 +33,6 @@ const material = new THREE.MeshPhongMaterial({
     color: 0x00aaff,
     shininess: 100
 });
-});
 
 // Combine geometry and material
 const cube = new THREE.Mesh(geometry, material);
