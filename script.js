@@ -1,1 +1,42 @@
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+// Create our 3D scene
+const scene = new THREE.Scene();
+
+// Create our camera
+const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+
+// Create our renderer
+const renderer = new THREE.WebGLRenderer();
+
+// Set renderer size
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+// Add renderer to webpage
+document.body.appendChild(renderer.domElement);
+
+// Move camera backwards
+camera.position.z = 5;
+
+// Create a cube
+const geometry = new THREE.BoxGeometry(1, 1, 1);
+
+// Create material (appearance)
+const material = new THREE.MeshBasicMaterial({
+    color: 0x00aaff
+});
+
+// Combine geometry and material
+const cube = new THREE.Mesh(geometry, material);
+
+// Add cube to scene
+scene.add(cube);
+
+// Render scene
+renderer.render(scene, camera);
