@@ -1,56 +1,178 @@
-
 import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 // ==========================================
-// 1. CREATE THE 3D SCENE
+// SCENE SETUP
 // ==========================================
 
 const scene = new THREE.Scene();
 
-
-// ==========================================
-// 2. CREATE THE CAMERA
-// ==========================================
+scene.background = new THREE.Color(0x020712);
 
 const camera = new THREE.PerspectiveCamera(
-    45,
+    60,
     window.innerWidth / window.innerHeight,
     0.1,
     1000
 );
 
-camera.position.z = 5.2;
-
-
-// ==========================================
-// 3. CREATE THE RENDERER
-// ==========================================
+camera.position.z = 5;
 
 const renderer = new THREE.WebGLRenderer({
     antialias: true,
     alpha: true
 });
 
-renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 2)
-);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-);
-
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-document.getElementById("scene").appendChild(
-    renderer.domElement
-);
-
+document.body.appendChild(renderer.domElement);
 
 // ==========================================
-// 4. CREATE THE STAR BACKGROUND
+// EARTH GROUP
+// ==========================================
+
+const earthGroup = new THREE.Group();
+scene.add(earthGroup);
+
+const earthRadius = 1.5;
+
+// ==========================================
+// TRANSPARENT HOLOGRAPHIC EARTH
+// ==========================================
+
+const earthGeometry = new THREE.SphereGeometry(
+    earthRadius,
+    96,
+    96
+);
+
+const earthMaterial = new THREE.MeshBasicMaterial({
+    color: 0x00cfff,
+    transparent: true,
+    opacity: 0.045,
+    side: THREE.DoubleSide
+});
+
+const earth = new THREE.Mesh(
+    earthGeometry,
+    earthMaterial
+);
+
+earthGroup.add(earth);
+
+// ==========================================
+// LATITUDE AND LONGITUDE GRID
+// ==========================================
+
+const gridMaterial = new THREE.MeshBasicMaterial({
+    color: 0x00cfff,
+    transparent: true,
+    opacity: 0.75
+});
+
+// LATITUDE LINES
+
+for (let i = -6; i <= 6; i++) {
+
+    const latitude = (i * Math.PI) / 14;
+
+    const radius = earthRadius * Math.cos(latitude);
+
+    const y = earthRadius * Math.sin(latitude);
+
+    const ringGeometry = new THREE.TorusGeometry(
+        radius,
+        0.004,
+        8,
+        128
+    );
+
+    const ring = new THREE.Mesh(
+        ringGeometry,
+        gridMaterial
+    );
+
+    ring.rotation.x = Math.PI / 2;
+
+    ring.position.y = y;
+
+    earthGroup.add(ring);
+}
+
+// LONGITUDE LINES
+
+for (let i = 0; i < 12; i++) {
+
+    const longitudeGeometry = new THREE.TorusGeometry(
+        earthRadius,
+        0.004,
+        8,
+        128
+    );
+
+    const longitude = new THREE.Mesh(
+        longitudeGeometry,
+        gridMaterial
+    );
+
+    longitude.rotation.y = (i * Math.PI) / 12;
+
+    earthGroup.add(longitude);
+}
+
+// ==========================================
+// OUTER ATMOSPHERE
+// ==========================================
+
+const atmosphereGeometry = new THREE.SphereGeometry(
+    1.56,
+    64,
+    64
+);
+
+const atmosphereMaterial = new THREE.MeshBasicMaterial({
+    color: 0x008cff,
+    transparent: true,
+    opacity: 0.035,
+    side: THREE.BackSide
+});
+
+const atmosphere = new THREE.Mesh(
+    atmosphereGeometry,
+    atmosphereMaterial
+);
+
+earthGroup.add(atmosphere);
+
+// ==========================================
+// CENTER AXIS
+// ==========================================
+
+const axisMaterial = new THREE.LineBasicMaterial({
+    color: 0x00aaff,
+    transparent: true,
+    opacity: 0.35
+});
+
+const axisPoints = [
+    new THREE.Vector3(0, -1.9, 0),
+    new THREE.Vector3(0, 1.9, 0)
+];
+
+const axisGeometry = new THREE.BufferGeometry().setFromPoints(
+    axisPoints
+);
+
+const axis = new THREE.Line(
+    axisGeometry,
+    axisMaterial
+);
+
+earthGroup.add(axis);
+
+// ==========================================
+// STARFIELD
 // ==========================================
 
 const starGeometry = new THREE.BufferGeometry();
@@ -67,15 +189,15 @@ for (let i = 0; i < 1800; i++) {
 }
 
 starGeometry.setAttribute(
-    "position",
+    'position',
     new THREE.Float32BufferAttribute(starPositions, 3)
 );
 
 const starMaterial = new THREE.PointsMaterial({
-    color: 0xffffff,
-    size: 0.045,
+    color: 0x4488bb,
+    size: 0.018,
     transparent: true,
-    opacity: 0.8
+    opacity: 0.7
 });
 
 const stars = new THREE.Points(
@@ -85,145 +207,35 @@ const stars = new THREE.Points(
 
 scene.add(stars);
 
-
 // ==========================================
-// 5. CREATE EARTH
+// LIGHTING
 // ==========================================
-
-// Create a group to hold Earth and atmosphere
-
-const earthGroup = new THREE.Group();
-
-scene.add(earthGroup);
-
-
-// Create sphere geometry
-
-const geometry = new THREE.SphereGeometry(
-    1.5,
-    96,
-    96
-);
-
-
-// Create Earth material
-
-const material = new THREE.MeshPhongMaterial({
-    color: 0x398dcc,
-    shininess: 15
-});
-
-
-// Create Earth mesh
-
-const earth = new THREE.Mesh(
-    geometry,
-    material
-);
-
-earthGroup.add(earth);
-
-
-// ==========================================
-// 6. LOAD EARTH TEXTURE
-// ==========================================
-
-const textureLoader = new THREE.TextureLoader();
-
-const earthTexture = textureLoader.load(
-
-    "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg",
-
-    function(texture) {
-
-        texture.colorSpace = THREE.SRGBColorSpace;
-
-        material.map = texture;
-        material.color.set(0xffffff);
-
-        material.needsUpdate = true;
-
-        document.getElementById("loading").textContent =
-            "EARTH TEXTURE LOADED";
-
-        console.log("Earth texture loaded successfully!");
-
-    },
-
-    undefined,
-
-    function(error) {
-
-        console.error("Earth texture failed to load:", error);
-
-        document.getElementById("loading").textContent =
-            "TEXTURE FAILED TO LOAD — CHECK CONSOLE";
-
-    }
-);
-
-
-// ==========================================
-// 7. CREATE ATMOSPHERE
-// ==========================================
-
-const atmosphereGeometry = new THREE.SphereGeometry(
-    1.58,
-    96,
-    96
-);
-
-const atmosphereMaterial = new THREE.MeshBasicMaterial({
-    color: 0x168cff,
-    side: THREE.BackSide,
-    transparent: true,
-    opacity: 0.28
-});
-
-const atmosphere = new THREE.Mesh(
-    atmosphereGeometry,
-    atmosphereMaterial
-);
-
-earthGroup.add(atmosphere);
-
-
-// ==========================================
-// 8. ADD LIGHTING
-// ==========================================
-
-// General light
 
 const ambientLight = new THREE.AmbientLight(
-    0xffffff,
-    0.65
+    0x4488ff,
+    0.5
 );
 
 scene.add(ambientLight);
 
-
-// Directional sunlight
-
-const sunlight = new THREE.DirectionalLight(
-    0xffffff,
-    2.2
+const directionalLight = new THREE.DirectionalLight(
+    0x00ccff,
+    1
 );
 
-sunlight.position.set(4, 2, 5);
+directionalLight.position.set(3, 2, 5);
 
-scene.add(sunlight);
-
-
-// ==========================================
-// 9. INITIAL EARTH POSITION
-// ==========================================
-
-earthGroup.rotation.z = -0.12;
-earth.rotation.y = -0.5;
-
+scene.add(directionalLight);
 
 // ==========================================
-// 10. MOUSE CONTROLS
+// INITIAL ROTATION
+// ==========================================
+
+earthGroup.rotation.x = 0.15;
+earthGroup.rotation.y = 0.3;
+
+// ==========================================
+// MOUSE CONTROLS
 // ==========================================
 
 let isDragging = false;
@@ -231,31 +243,22 @@ let isDragging = false;
 let previousMouseX = 0;
 let previousMouseY = 0;
 
-
-// Start dragging
-
 renderer.domElement.addEventListener(
-    "pointerdown",
-    function(event) {
+    'pointerdown',
+    (event) => {
 
         isDragging = true;
 
         previousMouseX = event.clientX;
         previousMouseY = event.clientY;
 
-        renderer.domElement.setPointerCapture(
-            event.pointerId
-        );
-
+        renderer.domElement.setPointerCapture(event.pointerId);
     }
 );
 
-
-// Move Earth
-
 renderer.domElement.addEventListener(
-    "pointermove",
-    function(event) {
+    'pointermove',
+    (event) => {
 
         if (!isDragging) return;
 
@@ -263,68 +266,52 @@ renderer.domElement.addEventListener(
         const deltaY = event.clientY - previousMouseY;
 
         earthGroup.rotation.y += deltaX * 0.005;
-
         earthGroup.rotation.x += deltaY * 0.005;
-
-        earthGroup.rotation.x = THREE.MathUtils.clamp(
-            earthGroup.rotation.x,
-            -1.2,
-            1.2
-        );
 
         previousMouseX = event.clientX;
         previousMouseY = event.clientY;
-
     }
 );
 
-
-// Stop dragging
-
-function stopDragging() {
-    isDragging = false;
-}
-
 renderer.domElement.addEventListener(
-    "pointerup",
-    stopDragging
+    'pointerup',
+    () => {
+        isDragging = false;
+    }
 );
 
 renderer.domElement.addEventListener(
-    "pointercancel",
-    stopDragging
+    'pointercancel',
+    () => {
+        isDragging = false;
+    }
 );
 
-
-// Zoom controls
+// ==========================================
+// ZOOM
+// ==========================================
 
 renderer.domElement.addEventListener(
-    "wheel",
-    function(event) {
-
-        event.preventDefault();
+    'wheel',
+    (event) => {
 
         camera.position.z += event.deltaY * 0.003;
 
         camera.position.z = THREE.MathUtils.clamp(
             camera.position.z,
-            3.2,
-            9
+            2.5,
+            10
         );
-
-    },
-    { passive: false }
+    }
 );
 
-
 // ==========================================
-// 11. RESPONSIVE SCREEN SIZE
+// WINDOW RESIZE
 // ==========================================
 
-window.addEventListener("resize", function() {
+window.addEventListener('resize', () => {
 
-    camera.aspect =
-        window.innerWidth / window.innerHeight;
+    camera.aspect = window.innerWidth / window.innerHeight;
 
     camera.updateProjectionMatrix();
 
@@ -333,36 +320,28 @@ window.addEventListener("resize", function() {
         window.innerHeight
     );
 
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, 2)
+    );
 });
 
-
 // ==========================================
-// 12. ANIMATION LOOP
+// ANIMATION LOOP
 // ==========================================
 
 function animate() {
 
     requestAnimationFrame(animate);
 
-    // Slowly rotate Earth automatically
-
     if (!isDragging) {
 
-        earth.rotation.y += 0.002;
+        earthGroup.rotation.y += 0.0015;
 
     }
 
-    // Slowly move the stars
-
     stars.rotation.y += 0.0001;
 
-    // Draw the scene
-
     renderer.render(scene, camera);
-
 }
-
-
-// Start animation
 
 animate();
