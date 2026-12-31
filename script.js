@@ -29,9 +29,10 @@ camera.position.z = 5;
 const geometry = new THREE.BoxGeometry(1, 1, 1);
 
 // Create material (appearance)
-const material = new THREE.MeshBasicMaterial({
-    color: 0x00aaff
+const material = new THREE.MeshPhongMaterial({
+    color: 0x00aaff,
     shininess: 100
+});
 });
 
 // Combine geometry and material
