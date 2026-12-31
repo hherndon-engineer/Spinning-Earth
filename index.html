@@ -1,36 +1,118 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#030914">
 
-    <title>Spinning Earth | 3D Project</title>
+    <title>Planetary System // 001</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <div id="scene"></div>
+    <main id="interface">
 
-    <div class="info">
-        <p class="system-label">PLANETARY SYSTEM // 001</p>
+        <header class="top-bar">
+            <div class="brand">
+                <div class="brand-mark">P</div>
+                <div>
+                    <div class="brand-name">PLANETARY SYSTEM</div>
+                    <div class="brand-subtitle">HOLOGRAPHIC OBSERVATION NETWORK</div>
+                </div>
+            </div>
 
-        <h1>EARTH</h1>
+            <div class="system-status">
+                <span class="status-dot"></span>
+                SYSTEM ONLINE
+                <span class="system-id">SYS // 001</span>
+            </div>
+        </header>
 
-        <p class="subtitle">
-            THE BLUE PLANET · 3D ORBITAL VIEW
-        </p>
-    </div>
+        <section class="title-block">
+            <div class="eyebrow">PLANETARY VISUALIZATION INTERFACE</div>
+            <h1>EARTH<span>.</span></h1>
+            <p>THE BLUE PLANET / 3D ORBITAL VIEW</p>
+        </section>
 
-    <div class="instructions">
-        DRAG TO ROTATE · SCROLL TO ZOOM
-    </div>
+        <section class="data-panel coordinates-panel">
+            <div class="panel-heading">
+                <span class="small-dot"></span>
+                GLOBAL POSITION TRACKER
+            </div>
 
-    <div id="loading">
-        Loading planetary data...
-    </div>
+            <div class="coordinate-row">
+                <span>LATITUDE</span>
+                <strong id="latitude">--</strong>
+            </div>
+
+            <div class="coordinate-row">
+                <span>LONGITUDE</span>
+                <strong id="longitude">--</strong>
+            </div>
+
+            <div class="panel-divider"></div>
+
+            <div class="panel-footer">
+                CURSOR TRACKING
+                <span id="tracking-status">STANDBY</span>
+            </div>
+        </section>
+
+        <section class="data-panel planet-panel">
+            <div class="panel-heading">PLANETARY DATA</div>
+
+            <div class="data-row">
+                <span>OBJECT</span>
+                <strong>EARTH</strong>
+            </div>
+
+            <div class="data-row">
+                <span>CLASS</span>
+                <strong>TERRESTRIAL</strong>
+            </div>
+
+            <div class="data-row">
+                <span>GRID SYSTEM</span>
+                <strong>WGS 84 / DEMO</strong>
+            </div>
+
+            <div class="data-row">
+                <span>STATUS</span>
+                <strong class="online-text">ACTIVE</strong>
+            </div>
+        </section>
+
+        <div id="globe-container"></div>
+
+        <div class="orbital-label orbital-label-left">
+            <span>01</span>
+            <div>GLOBAL SURFACE</div>
+        </div>
+
+        <div class="orbital-label orbital-label-right">
+            <span>02</span>
+            <div>GEOGRAPHIC GRID</div>
+        </div>
+
+        <div class="bottom-bar">
+            <div class="bottom-status">
+                <span class="status-dot"></span>
+                <span id="render-status">INITIALIZING VISUALIZATION...</span>
+            </div>
+
+            <div class="controls-hint">
+                <span>DRAG TO ROTATE</span>
+                <span class="hint-divider">/</span>
+                <span>SCROLL TO ZOOM</span>
+            </div>
+
+            <div class="version">PS // 001.0</div>
+        </div>
+
+    </main>
 
     <script type="module" src="script.js"></script>
 
