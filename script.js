@@ -14,6 +14,7 @@ const camera = new THREE.PerspectiveCamera(
 
 // Create our renderer
 const renderer = new THREE.WebGLRenderer();
+renderer.setPixelRatio(window.devicePixelRatio);
 
 // Set renderer size
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -30,6 +31,7 @@ const geometry = new THREE.BoxGeometry(1, 1, 1);
 // Create material (appearance)
 const material = new THREE.MeshBasicMaterial({
     color: 0x00aaff
+    shininess: 100
 });
 
 // Combine geometry and material
@@ -37,6 +39,15 @@ const cube = new THREE.Mesh(geometry, material);
 
 // Add cube to scene
 scene.add(cube);
+
+// Add ambient lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambientLight);
+
+// Add directional lighting
+const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
+directionalLight.position.set(3, 3, 5);
+scene.add(directionalLight);
 
 // Render scene
 renderer.render(scene, camera);
