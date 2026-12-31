@@ -25,8 +25,8 @@ document.body.appendChild(renderer.domElement);
 // Move camera backwards
 camera.position.z = 5;
 
-// Create a cube
-const geometry = new THREE.BoxGeometry(1.5, 64, 64);
+// Create Earth Sphere
+const geometry = new THREE.SphereGeometry(1.5, 64, 64);
 
 // Create material (appearance)
 const material = new THREE.MeshPhongMaterial({
@@ -37,7 +37,7 @@ const material = new THREE.MeshPhongMaterial({
 // Combine geometry and material
 const earth = new THREE.Mesh(geometry, material);
 
-// Add cube to scene
+// Add Earth to scene
 scene.add(earth);
 
 // Add ambient lighting
