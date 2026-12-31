@@ -1,1 +1,119 @@
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    background: radial-gradient(
+        circle at center,
+        #10264a 0%,
+        #071225 45%,
+        #02040b 100%
+    );
+
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+/* 3D scene */
+
+#scene {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+}
+
+#scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Text information */
+
+.info {
+    position: fixed;
+    top: 30px;
+    left: 35px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.system-label {
+    color: #6fa9e8;
+    font-size: 11px;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: clamp(35px, 6vw, 65px);
+    letter-spacing: 5px;
+    font-weight: 700;
+
+    text-shadow: 0 0 25px #318cff66;
+}
+
+.subtitle {
+    color: #91afd2;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-top: 8px;
+}
+
+/* Instructions */
+
+.instructions {
+    position: fixed;
+    bottom: 30px;
+    right: 35px;
+    z-index: 2;
+
+    color: #91afd2;
+    font-size: 10px;
+    letter-spacing: 2px;
+
+    pointer-events: none;
+}
+
+/* Loading message */
+
+#loading {
+    position: fixed;
+    bottom: 30px;
+    left: 35px;
+    z-index: 2;
+
+    color: #70baff;
+    font-size: 11px;
+    letter-spacing: 1px;
+
+    pointer-events: none;
+}
+
+@media (max-width: 600px) {
+    .info {
+        top: 20px;
+        left: 20px;
+    }
+
+    .instructions {
+        right: 20px;
+        bottom: 20px;
+        font-size: 8px;
+    }
+
+    #loading {
+        left: 20px;
+        bottom: 45px;
+    }
+}
